@@ -49,6 +49,18 @@ def cmd_remove(parts, chat_id=None):
         send_message(f"✅ 종목 제거: <b>{html.escape(ticker)}</b>", chat_id)
 
 
+def cmd_removeall(_, chat_id=None):
+    data = load_user_stocks(chat_id)
+    count = len(data["kr"]) + len(data["us"])
+    if count == 0:
+        send_message("등록된 주식이 없습니다.", chat_id)
+        return
+    data["kr"] = []
+    data["us"] = []
+    save_user_stocks(chat_id, data)
+    send_message(f"✅ 등록된 주식 {count}개를 모두 제거했습니다.", chat_id)
+
+
 def cmd_watch(parts, chat_id=None):
     if len(parts) < 2:
         send_message("사용법: /watch <키워드>\n예) /watch 엔비디아", chat_id)
@@ -268,6 +280,7 @@ def cmd_help(_, chat_id=None):
         "<b>구독 관리</b>\n"
         "/add &lt;종목명 또는 티커&gt; — 주식 추가 (한국/미국 자동 구분)\n"
         "/remove &lt;티커&gt; — 주식 제거\n"
+        "/removeall — 등록된 주식 전체 제거\n"
         "/watch &lt;키워드&gt; — 관심 키워드 추가\n"
         "/unwatch &lt;키워드&gt; — 관심 키워드 제거\n"
         "/list — 전체 구독 목록 확인\n\n"
@@ -289,6 +302,7 @@ def cmd_help(_, chat_id=None):
 COMMANDS = {
     "/add": cmd_add,
     "/remove": cmd_remove,
+    "/removeall": cmd_removeall,
     "/watch": cmd_watch,
     "/unwatch": cmd_unwatch,
     "/list": cmd_list,

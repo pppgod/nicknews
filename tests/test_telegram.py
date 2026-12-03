@@ -12,6 +12,7 @@ from nicknews.commands import (
     cmd_list,
     cmd_news,
     cmd_remove,
+    cmd_removeall,
     cmd_removeflight,
     cmd_stock,
     cmd_unwatch,
@@ -127,6 +128,34 @@ class TestCmdRemove:
             cmd_remove(["/remove", "AAPL"])
         mock_save.assert_not_called()
         assert "등록되지 않은" in mock_send.call_args[0][0]
+
+
+class TestCmdRemoveall:
+    def test_removes_all_stocks_only(self):
+        data = {
+            "kr": [{"name": "삼성전자", "ticker": "005930.KS"}],
+            "us": [{"name": "Apple Inc.", "ticker": "AAPL"}],
+            "keywords": ["엔비디아"],
+            "flights": [{"origin": "ICN"}],
+        }
+        with patch("nicknews.commands.send_message") as mock_send, \
+             patch("nicknews.commands.load_user_stocks", return_value=data), \
+             patch("nicknews.commands.save_user_stocks") as mock_save:
+            handle_command("/removeall")
+        saved = mock_save.call_args[0][1]
+        assert saved["kr"] == []
+        assert saved["us"] == []
+        assert saved["keywords"] == ["엔비디아"]
+        assert saved["flights"] == [{"origin": "ICN"}]
+        assert "2개" in mock_send.call_args[0][0]
+
+    def test_no_stocks_not_saved(self):
+        with patch("nicknews.commands.send_message") as mock_send, \
+             patch("nicknews.commands.load_user_stocks", return_value=_default_flight_data()), \
+             patch("nicknews.commands.save_user_stocks") as mock_save:
+            cmd_removeall(["/removeall"])
+        mock_save.assert_not_called()
+        assert "없습니다" in mock_send.call_args[0][0]
 
 
 class TestCmdWatch:

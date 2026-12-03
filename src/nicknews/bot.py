@@ -37,7 +37,7 @@ def main():
     print("  코스피 마감: 매일 15:35 / 장 중 30분마다 (공휴일·대체공휴일 제외)")
     print("  나스닥 마감: 매일 05:05 / 장 중 30분마다 (NYSE 휴장일·조기폐장 반영)")
     print("  항공권 가격: 매일 14:00")
-    print("  명령어: /add /remove /watch /unwatch /list /addflight /removeflight /flights /help /news /kr /us /stock")
+    print("  명령어: /add /remove /removeall /watch /unwatch /list /addflight /removeflight /flights /help /news /kr /us /stock")
 
     poll_messages()
 
